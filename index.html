@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>عيد ميلاد سعيد يا أحلى عمة أسماء</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Tajawal', sans-serif;
+      background: linear-gradient(135deg, #fcbad3, #ffdde1);
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* البانر */
+    #top-message {
+      align-items: center;
+      justify-content: center;
+      position: fixed;
+      top: 1%;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 90%;
+      background: linear-gradient(135deg, #f8bbd0, #f48fb1);
+      color: white;
+      text-align: center;
+      padding: 20px 40px;
+      font-size: 18px;
+      font-weight: bold;
+      z-index: 99999;
+      display: none;
+      border-radius: 15px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+    }
+
+    #top-message .close-btn {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      font-size: 20px;
+      cursor: pointer;
+      color: #fff;
+      transition: color 0.3s;
+    }
+
+    #top-message .close-btn:hover {
+      color: #ffebee;
+    }
+
+    canvas#fireworks {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* الكارت */
+    .book-container {
+      width: 90vw;
+      max-width: 600px;
+      height: 400px;
+      perspective: 1200px;
+      cursor: pointer;
+      z-index: 2;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .book {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 1s;
+    }
+
+    .book.flipped {
+      transform: rotateY(-180deg);
+    }
+
+    .page {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: #fff;
+      border: 2px solid #f8bbd0;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      backface-visibility: hidden;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .front {
+      background: linear-gradient(135deg, #f8bbd0, #f48fb1);
+    }
+
+    .back {
+      background: radial-gradient(circle at top left, #fff0f6, #fce4ec);
+      transform: rotateY(180deg);
+      text-align: right;
+      line-height: 1.8;
+      color: #880e4f;
+      border: 3px solid #f8bbd0;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.05);
+      padding: 30px;
+      position: relative;
+    }
+
+    .fa-icon {
+      font-size: 48px;
+      margin-bottom: 20px;
+      color: #ad1457;
+      max-width: 90%;
+      word-wrap: break-word;
+      text-align: center;
+    }
+
+    .icon-group {
+      margin-top: 15px;
+      font-size: 22px;
+      color: #ec407a;
+    }
+
+    .icon-group i {
+      margin: 0 8px;
+    }
+
+    .back > div.decor-frame {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      border: 2px dashed #f8bbd0;
+      border-radius: 15px;
+      pointer-events: none;
+    }
+
+    /* زر التحميل تحت الكرت */
+    #download-btn {
+      margin-top: 20px;
+      padding: 12px 30px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #fff;
+      background: #ad1457;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(173, 20, 87, 0.5);
+      transition: background-color 0.3s ease;
+      display: none;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: calc(50% + 220px); /* تحت الكرت مباشرة */
+      z-index: 5;
+    }
+
+    #download-btn:hover {
+      background: #d81b60;
+    }
+
+    /* الكوبي رايت تحت */
+    .copyright {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 14px;
+      color: #555;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 6px 15px;
+      border-radius: 20px;
+      font-weight: bold;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      z-index: 3;
+    }
+
+    @media (max-width: 640px) {
+      .book-container {
+        height: 300px;
+      }
+      .fa-icon {
+        font-size: 36px;
+        margin-bottom: 12px;
+        max-width: 100%;
+      }
+      #download-btn {
+        font-size: 16px;
+        padding: 10px 25px;
+        top: calc(50% + 170px);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- بانر -->
+  <div id="top-message">
+    ✨ كل مرة تفتحي الكارت، الرسالة هتكون مختلفة ✨
+    <span class="close-btn" onclick="closeMessage()">&times;</span>
+  </div>
+
+  <canvas id="fireworks"></canvas>
+
+  <!-- الكارت -->
+  <div class="book-container" id="card" onclick="flipBook()">
+    <div class="book" id="book">
+      <div class="page front">
+        <i class="fa-solid fa-gift fa-icon"></i>
+        <h1>اضغطي هنا لفتح الهدية</h1>
+        <p>افتحي الكارت وشوفي الرسالة</p>
+      </div>
+      <div class="page back">
+        <i class="fa-solid fa-cake-candles fa-icon"></i>
+        <h1 id="greeting-title">كل سنة وأنتِ طيبة يا عمتو أسماء</h1>
+        <p id="greeting-message"></p>
+        <p style="margin-top: 20px; font-weight: bold">من: مصطفى 💖</p>
+        <div class="icon-group"></div>
+        <div class="decor-frame"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- زر التحميل خارج الكرت -->
+  <button id="download-btn" title="تحميل صورة الشاشة" onclick="event.stopPropagation(); downloadFullScreen()">تحميل الكرت <i class="fa-solid fa-download"></i></button>
+
+  <!-- الكوبي رايت -->
+  <div class="copyright">© الحقوق لمصطفى 2025</div>
+
+  <script>
+    const titles = [
+      "كل سنة وأنتِ طيبة يا عمتو أسماء 🌸",
+      "عيد ميلاد سعيد يا أحن عمة 🎂",
+      "أحبك يا عمتو أسماء من كل قلبي 💕",
+      "أنتِ الأجمل دائمًا يا عمتو 🌷",
+      "شكرًا على وجودك في حياتي 💖",
+      "عمتو الغالية، كل عام وأنتِ بخير 🎉",
+      "أنتِ نجم حياتنا يا أسماء ✨",
+      "أجمل تهنئة لعمتو الحنونة 🌹",
+      "وجودك بيخلي حياتي أجمل 🎀",
+      "إلى زهرة العائلة الجميلة: مصطفى 🌸🎨"
+    ];
+
+    const messages = [
+      `في يوم ميلادك يا عمتو، أحب أقولك من قلبي...<br>
+       شكراً على كل لحظة حب واهتمام<br>
+       وجودك بيملأ حياتي سعادة 🌷`,
+      `عمتو الغالية، كل سنة وأنتِ النور في عيوننا<br>
+       وجودك في حياتنا هو أجمل هدية 💝`,
+      `في يومك يا عمتو، أحب أقولك إنك أجمل ما عندي<br>
+       محبتك ودعمك هو سر قوتي 💪💖`,
+      `كل سنة وأنتِ بخير يا أسماء<br>
+       رعايتك وحبك هو سند لينا في الحياة 🌟`,
+      `أنتِ الصديقة والقدوة<br>
+       أتمنى لك عيد ميلاد مليء بالفرح والنجاح 🎉`,
+      `في عيد ميلادك يا عمتو، أتمنى لك الصحة والسعادة<br>
+       أنتِ دائماً في قلوبنا 🌺`,
+      `كل لحظة معاك هدية لا تقدر بثمن<br>
+       أحبك وأتمنى لك حياة مليئة بالحب 🎀`,
+      `في يوم مميز زي ده، عمتو، أتمنى لك كل الخير<br>
+       شكراً على وجودك في حياتنا 💞`,
+      `أنتِ رمز القوة والمحبة<br>
+       ربنا يخليكي لينا دايمًا 🌸`,
+      `كل عام وأنتِ بألف خير يا زهرة العيلة<br>
+       محبتنا ليكي أكبر من الكلام 💖`
+    ];
+
+    function flipBook() {
+      const book = document.getElementById('book');
+      const isFlipped = book.classList.contains('flipped');
+
+      if (!isFlipped) {
+        const randomIndex = Math.floor(Math.random() * titles.length);
+        document.getElementById('greeting-title').innerHTML = titles[randomIndex];
+        document.getElementById('greeting-message').innerHTML = messages[randomIndex];
+        document.getElementById('download-btn').style.display = 'block';
+      } else {
+        document.getElementById('download-btn').style.display = 'none';
+      }
+
+      book.classList.toggle('flipped');
+    }
+
+    function downloadFullScreen() {
+      const downloadBtn = document.getElementById('download-btn');
+      downloadBtn.style.display = 'none';
+
+      let titleText = document.getElementById('greeting-title').innerText || "صورة_عيد_ميلاد";
+      let fileName = titleText.replace(/\s+/g, '_') + '.png';
+
+      html2canvas(document.body).then(canvas => {
+        downloadBtn.style.display = 'block';
+        canvas.toBlob(blob => {
+          const link = document.createElement('a');
+          link.download = fileName;
+          link.href = URL.createObjectURL(blob);
+          link.click();
+          URL.revokeObjectURL(link.href);
+        });
+      });
+    }
+
+    function closeMessage() {
+      document.getElementById("top-message").style.display = "none";
+    }
+
+    // fireworks
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    let fireworks = [];
+
+    class Firework {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height;
+        this.targetY = (canvas.height / 4) + Math.random() * (canvas.height / 2);
+        this.color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+        this.dy = -7 - Math.random() * 3;
+        this.exploded = false;
+        this.particles = [];
+      }
+      update() {
+        if (!this.exploded) {
+          this.y += this.dy;
+          if (this.y <= this.targetY) {
+            this.exploded = true;
+            for (let i = 0; i < 40; i++) {
+              this.particles.push(new Particle(this.x, this.y, this.color));
+            }
+          }
+        } else {
+          this.particles.forEach(p => p.update());
+          this.particles = this.particles.filter(p => p.alpha > 0);
+        }
+      }
+      draw() {
+        if (!this.exploded) {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+          ctx.fillStyle = this.color;
+          ctx.fill();
+        } else {
+          this.particles.forEach(p => p.draw());
+        }
+      }
+    }
+
+    class Particle {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.radius = 2 + Math.random() * 2;
+        this.dx = (Math.random() - 0.5) * 10;
+        this.dy = (Math.random() - 0.5) * 10;
+        this.alpha = 1;
+      }
+      update() {
+        this.x += this.dx;
+        this.y += this.dy;
+        this.alpha -= 0.02;
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function animateFireworks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (Math.random() < 0.1) fireworks.push(new Firework());
+      fireworks.forEach(fw => {
+        fw.update();
+        fw.draw();
+      });
+      fireworks = fireworks.filter(fw => !fw.exploded || fw.particles.length > 0);
+      requestAnimationFrame(animateFireworks);
+    }
+    animateFireworks();
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    // إظهار البانر مع كل تحميل
+    window.addEventListener("load", () => {
+      const topMessage = document.getElementById("top-message");
+      topMessage.style.display = "block";
+      setTimeout(() => {
+        topMessage.style.display = "none";
+      }, 8000);
+    });
+  </script>
+</body>
+</html>
